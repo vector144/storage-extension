@@ -164,14 +164,20 @@ function closeAlert() {
   document.getElementById('alertModal').classList.remove('show');
 }
 
-function loadData() {
-  const loading = document.getElementById("loading");
-  if (loading) loading.style.display = "block";
-  document.getElementById("content").innerHTML = '';
+let loadingTimeout;
 
-  // 1. Get Storage (Local/Session)
+function loadData() {
+  // Show loading after a small delay to prevent flicker for fast loads
+  clearTimeout(loadingTimeout);
+  loadingTimeout = setTimeout(() => {
+    const loading = document.getElementById("loading");
+    if (loading) loading.style.display = "block";
+  }, 150);
+
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (!tabs[0]) {
+      clearTimeout(loadingTimeout);
+      const loading = document.getElementById("loading");
       if (loading) loading.style.display = "none";
       return;
     }
@@ -202,37 +208,16 @@ function loadData() {
         currentState.sessionStorage = {};
       }
 
-      // 2. Get Cookies
-      console.log('Getting cookies for URL:', url);
-      
       chrome.cookies.getAll({ url: url }, (cookies) => {
         if (chrome.runtime.lastError) {
           console.error('Cookie API error:', chrome.runtime.lastError);
           currentState.cookies = [];
         } else {
           currentState.cookies = cookies || [];
-          console.log(`✅ Successfully retrieved ${cookies?.length || 0} cookies`);
-          
-          if (cookies && cookies.length > 0) {
-            console.table(cookies.map(c => ({
-              name: c.name,
-              value: c.value.substring(0, 30),
-              domain: c.domain,
-              path: c.path,
-              secure: c.secure,
-              httpOnly: c.httpOnly
-            })));
-          } else {
-            console.warn('⚠️ No cookies found. Checking permissions...');
-            chrome.permissions.contains({
-              permissions: ['cookies'],
-              origins: [url]
-            }, (result) => {
-              console.log('Has cookie permission for this URL:', result);
-            });
-          }
         }
 
+        clearTimeout(loadingTimeout);
+        const loading = document.getElementById("loading");
         if (loading) loading.style.display = "none";
         render();
       });
@@ -1267,7 +1252,33 @@ function closeJwtModal() {
 
 function loadHistory() {
   chrome.runtime.sendMessage({ action: "getHistory" }, (response) => {
-    currentState.history = response?.history || [];
+    const allHistory = response?.history || [];
+    
+    // Filter history to only show items relevant to the current page/origin
+    currentState.history = allHistory.filter(item => {
+      try {
+        if (!currentState.currentUrl) return false;
+        
+        const currentUrlObj = new URL(currentState.currentUrl);
+        
+        if (item.source === 'cookies') {
+          // Cookie logic: current hostname must include the cookie domain
+          let domain = item.domain || '';
+          if (domain.startsWith('.')) domain = domain.slice(1);
+          return currentUrlObj.hostname === domain || currentUrlObj.hostname.endsWith('.' + domain);
+        } else {
+          // Storage logic: Origin must match
+          if (!item.url) return false;
+          return new URL(item.url).origin === currentUrlObj.origin;
+        }
+      } catch (e) {
+        return false;
+      }
+    });
+
+    clearTimeout(loadingTimeout);
+    const loading = document.getElementById("loading");
+    if (loading) loading.style.display = "none";
     render();
   });
 }
@@ -1319,7 +1330,7 @@ function renderHistory() {
 
   let html = `
     <div style="display: flex; justify-content: flex-end; padding: 0 0 12px 0; gap: 8px;">
-      <button id="exportHistoryBtn" class="action-btn" style="padding: 6px 12px; font-size: 11px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border);">
+      <button id="exportHistoryBtn" class="action-btn" style="padding: 6px 12px; font-size: 11px; display: flex; align-items: center; gap: 6px;">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         Export JSON
       </button>

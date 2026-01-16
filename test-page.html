@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storage Extension Test Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+    }
+
+    h2 {
+      color: #333;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 5px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button.danger {
+      background: #ef4444;
+    }
+
+    button.danger:hover {
+      background: #dc2626;
+    }
+
+    .info {
+      background: #e0e7ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #4338ca;
+    }
+
+    .status {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      display: block;
+    }
+
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Storage Extension Test Page</h1>
+    <p class="subtitle">Test your LocalStorage Viewer extension with various data types</p>
+
+    <!-- LocalStorage Section -->
+    <div class="section">
+      <h2>📦 LocalStorage Tests</h2>
+      <button onclick="addSimpleData()">Add Simple Data</button>
+      <button onclick="addJSONData()">Add JSON Data</button>
+      <button onclick="addLargeData()">Add Large Data</button>
+      <button onclick="addMultipleItems()">Add 10 Items</button>
+      <button class="danger" onclick="clearLocalStorage()">Clear All</button>
+      <div id="localStatus" class="status"></div>
+    </div>
+
+    <!-- SessionStorage Section -->
+    <div class="section">
+      <h2>⏱️ SessionStorage Tests</h2>
+      <button onclick="addSessionData()">Add Session Data</button>
+      <button onclick="addSessionJSON()">Add Session JSON</button>
+      <button class="danger" onclick="clearSessionStorage()">Clear All</button>
+      <div id="sessionStatus" class="status"></div>
+    </div>
+
+    <!-- Cookie Section -->
+    <div class="section">
+      <h2>🍪 Cookie Tests</h2>
+      <button onclick="addCookies()">Add Test Cookies</button>
+      <button class="danger" onclick="clearCookies()">Clear Cookies</button>
+      <div id="cookieStatus" class="status"></div>
+    </div>
+
+    <div class="info">
+      <strong>💡 How to use:</strong><br>
+      1. Click buttons to populate storage<br>
+      2. Open your extension popup<br>
+      3. Test search, edit, delete, and copy features<br>
+      4. Try dark mode toggle
+    </div>
+  </div>
+
+  <script>
+    // LocalStorage Functions
+    function addSimpleData() {
+      localStorage.setItem('username', 'JohnDoe');
+      localStorage.setItem('email', 'john.doe@example.com');
+      localStorage.setItem('theme', 'dark');
+      showStatus('localStatus', 'Added simple key-value pairs!', 'success');
+    }
+
+    function addJSONData() {
+      const user = {
+        id: 12345,
+        name: 'Jane Smith',
+        email: 'jane@example.com',
+        preferences: {
+          theme: 'dark',
+          notifications: true,
+          language: 'en'
+        },
+        tags: ['developer', 'designer', 'creator']
+      };
+      localStorage.setItem('userProfile', JSON.stringify(user));
+      
+      const settings = {
+        autoSave: true,
+        fontSize: 14,
+        layout: 'grid'
+      };
+      localStorage.setItem('appSettings', JSON.stringify(settings));
+      showStatus('localStatus', 'Added JSON objects!', 'success');
+    }
+
+    function addLargeData() {
+      const largeText = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(50);
+      localStorage.setItem('largeContent', largeText);
+      showStatus('localStatus', 'Added large text data!', 'success');
+    }
+
+    function addMultipleItems() {
+      for (let i = 1; i <= 10; i++) {
+        localStorage.setItem(`item_${i}`, `Value for item ${i}`);
+      }
+      showStatus('localStatus', 'Added 10 items!', 'success');
+    }
+
+    function clearLocalStorage() {
+      localStorage.clear();
+      showStatus('localStatus', 'LocalStorage cleared!', 'error');
+    }
+
+    // SessionStorage Functions
+    function addSessionData() {
+      sessionStorage.setItem('sessionId', 'sess_' + Date.now());
+      sessionStorage.setItem('tempData', 'This is temporary session data');
+      showStatus('sessionStatus', 'Added session data!', 'success');
+    }
+
+    function addSessionJSON() {
+      const sessionInfo = {
+        startTime: new Date().toISOString(),
+        pageViews: 5,
+        isAuthenticated: true
+      };
+      sessionStorage.setItem('sessionInfo', JSON.stringify(sessionInfo));
+      showStatus('sessionStatus', 'Added session JSON!', 'success');
+    }
+
+    function clearSessionStorage() {
+      sessionStorage.clear();
+      showStatus('sessionStatus', 'SessionStorage cleared!', 'error');
+    }
+
+    // Cookie Functions
+    function addCookies() {
+      // Check if running on file:// protocol
+      if (window.location.protocol === 'file:') {
+        showStatus('cookieStatus', '⚠️ Cookies don\'t work with file:// protocol. Please use a web server (http:// or https://)', 'error');
+        return;
+      }
+
+      try {
+        // Set cookies with proper attributes
+        const expires = new Date(Date.now() + 3600000).toUTCString(); // 1 hour from now
+        document.cookie = `user_id=12345; expires=${expires}; path=/; SameSite=Lax`;
+        document.cookie = `session_token=abc123xyz; expires=${expires}; path=/; SameSite=Lax`;
+        document.cookie = `preferences=dark_mode; expires=${expires}; path=/; SameSite=Lax`;
+        document.cookie = `auth_level=admin; expires=${expires}; path=/; SameSite=Lax`;
+        document.cookie = `language=en-US; expires=${expires}; path=/; SameSite=Lax`;
+        
+        // Verify cookies were set
+        const cookieCount = document.cookie.split(';').filter(c => c.trim()).length;
+        showStatus('cookieStatus', `✅ Added ${cookieCount} test cookies!`, 'success');
+      } catch (e) {
+        showStatus('cookieStatus', '❌ Error setting cookies: ' + e.message, 'error');
+      }
+    }
+
+    function clearCookies() {
+      if (window.location.protocol === 'file:') {
+        showStatus('cookieStatus', '⚠️ Cookies don\'t work with file:// protocol.', 'error');
+        return;
+      }
+
+      try {
+        const cookies = document.cookie.split(";");
+        let cleared = 0;
+        
+        cookies.forEach(function(c) { 
+          const cookieName = c.split('=')[0].trim();
+          if (cookieName) {
+            document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax`;
+            cleared++;
+          }
+        });
+        
+        showStatus('cookieStatus', `🗑️ Cleared ${cleared} cookies!`, 'error');
+      } catch (e) {
+        showStatus('cookieStatus', '❌ Error clearing cookies: ' + e.message, 'error');
+      }
+    }
+
+    // Helper Functions
+    function showStatus(elementId, message, type) {
+      const statusEl = document.getElementById(elementId);
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+      
+      setTimeout(() => {
+        statusEl.className = 'status';
+      }, 3000);
+    }
+
+    // Auto-populate some data on load
+    window.addEventListener('load', () => {
+      if (!localStorage.getItem('username')) {
+        addSimpleData();
+        addJSONData();
+      }
+    });
+  </script>
+</body>
+</html>
