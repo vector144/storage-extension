@@ -321,6 +321,12 @@ function createItemHTML(item) {
       <div class="meta">
         <div class="key-label">${escapeHtml(item.key)}</div>
         ${metaHtml}
+        ${isBase64Image(item.value) ? `
+          <div class="image-preview" style="margin: 8px 0; padding: 4px; background: var(--bg-secondary); border-radius: 6px; border: 1px solid var(--border); display: inline-block;">
+            <img src="${item.value}" alt="Preview" style="max-width: 100%; max-height: 120px; object-fit: contain; display: block; border-radius: 4px;" loading="lazy" />
+            <div style="font-size: 9px; color: var(--text-muted); margin-top: 4px; text-align: center; font-family: var(--font-mono);">Base64 Preview</div>
+          </div>
+        ` : ''}
         <div class="value-text">${formatValue(item.value)}</div>
       </div>
     </div>
@@ -1193,6 +1199,13 @@ function confirmBulkPaste() {
       });
     });
   }
+}
+
+// Image Helper
+function isBase64Image(value) {
+  if (typeof value !== 'string') return false;
+  // Accept any image mime type
+  return /^data:image\/[a-zA-Z0-9+.-]+;base64,/.test(value) && value.length > 20;
 }
 
 // JWT Helpers
