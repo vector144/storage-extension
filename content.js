@@ -8,10 +8,13 @@ script.onload = function() {
 
 // Listen for changes from the injected script
 window.addEventListener('storage_change_detected', (e) => {
-  chrome.runtime.sendMessage({
-    action: 'logChange',
-    ...e.detail
-  });
+  // Check if extension context is still valid
+  if (chrome.runtime?.id) {
+    chrome.runtime.sendMessage({
+      action: 'logChange',
+      ...e.detail
+    });
+  }
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -41,14 +44,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         storage.setItem(request.key, request.oldValue);
       }
       // Log rollback
-      chrome.runtime.sendMessage({
-        action: 'logChange',
-        source: request.source,
-        type: 'rollback',
-        key: request.key,
-        oldValue: oldValue,
-        newValue: request.oldValue
-      });
+      if (chrome.runtime?.id) {
+        chrome.runtime.sendMessage({
+          action: 'logChange',
+          source: request.source,
+          type: 'rollback',
+          key: request.key,
+          oldValue: oldValue,
+          newValue: request.oldValue
+        });
+      }
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });
@@ -59,14 +64,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       const oldValue = storage.getItem(request.key);
       storage.setItem(request.key, request.value);
       
-      chrome.runtime.sendMessage({
-        action: 'logChange',
-        source: request.type,
-        type: oldValue === null ? 'added' : 'updated',
-        key: request.key,
-        oldValue: oldValue,
-        newValue: request.value
-      });
+      if (chrome.runtime?.id) {
+        chrome.runtime.sendMessage({
+          action: 'logChange',
+          source: request.type,
+          type: oldValue === null ? 'added' : 'updated',
+          key: request.key,
+          oldValue: oldValue,
+          newValue: request.value
+        });
+      }
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });
@@ -77,14 +84,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       const oldValue = storage.getItem(request.key);
       storage.removeItem(request.key);
       
-      chrome.runtime.sendMessage({
-        action: 'logChange',
-        source: request.type,
-        type: 'deleted',
-        key: request.key,
-        oldValue: oldValue,
-        newValue: null
-      });
+      if (chrome.runtime?.id) {
+        chrome.runtime.sendMessage({
+          action: 'logChange',
+          source: request.type,
+          type: 'deleted',
+          key: request.key,
+          oldValue: oldValue,
+          newValue: null
+        });
+      }
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });
@@ -92,7 +101,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   } else if (request.action === "clearLocalStorage") {
     try {
       localStorage.clear();
-      chrome.runtime.sendMessage({ action: 'logChange', source: 'localStorage', type: 'cleared', key: null, oldValue: null, newValue: null });
+      if (chrome.runtime?.id) {
+        chrome.runtime.sendMessage({ action: 'logChange', source: 'localStorage', type: 'cleared', key: null, oldValue: null, newValue: null });
+      }
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });
@@ -100,7 +111,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   } else if (request.action === "clearSessionStorage") {
     try {
       sessionStorage.clear();
-      chrome.runtime.sendMessage({ action: 'logChange', source: 'sessionStorage', type: 'cleared', key: null, oldValue: null, newValue: null });
+      if (chrome.runtime?.id) {
+        chrome.runtime.sendMessage({ action: 'logChange', source: 'sessionStorage', type: 'cleared', key: null, oldValue: null, newValue: null });
+      }
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });
@@ -113,7 +126,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         keys.forEach(key => {
           const oldValue = storage.getItem(key);
           storage.removeItem(key);
-          chrome.runtime.sendMessage({ action: 'logChange', source: type, type: 'deleted', key: key, oldValue: oldValue, newValue: null });
+          if (chrome.runtime?.id) {
+            chrome.runtime.sendMessage({ action: 'logChange', source: type, type: 'deleted', key: key, oldValue: oldValue, newValue: null });
+          }
         });
       }
       sendResponse({ success: true });
@@ -128,8 +143,36 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const val = typeof value === 'object' ? JSON.stringify(value) : String(value);
         const oldValue = storage.getItem(key);
         storage.setItem(key, val);
-        chrome.runtime.sendMessage({ action: 'logChange', source: type, type: oldValue === null ? 'added' : 'updated', key: key, oldValue: oldValue, newValue: val });
+        if (chrome.runtime?.id) {
+          chrome.runtime.sendMessage({ action: 'logChange', source: type, type: oldValue === null ? 'added' : 'updated', key: key, oldValue: oldValue, newValue: val });
+        }
       });
+      sendResponse({ success: true });
+    } catch (e) {
+      sendResponse({ success: false, error: e.message });
+    }
+  } else if (request.action === "bulkRestore") {
+    try {
+      const { localStorage: ls, sessionStorage: ss } = request;
+      
+      // Clear all first
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // Restore LocalStorage
+      if (ls) {
+        Object.entries(ls).forEach(([key, value]) => {
+          localStorage.setItem(key, value);
+        });
+      }
+
+      // Restore SessionStorage
+      if (ss) {
+        Object.entries(ss).forEach(([key, value]) => {
+          sessionStorage.setItem(key, value);
+        });
+      }
+      
       sendResponse({ success: true });
     } catch (e) {
       sendResponse({ success: false, error: e.message });

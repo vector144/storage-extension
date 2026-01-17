@@ -855,10 +855,11 @@
     </div>
 
     <div class="tabs">
-      <div class="tab active" data-tab="localStorage">Local</div>
-      <div class="tab" data-tab="sessionStorage">Session</div>
+      <div class="tab active" data-tab="localStorage">Local Storage</div>
+      <div class="tab" data-tab="sessionStorage">Session Storage</div>
       <div class="tab" data-tab="cookies">Cookies</div>
       <div class="tab" data-tab="history">History</div>
+      <div class="tab" data-tab="profiles">Profiles</div>
     </div>
   </div>
 
@@ -1083,6 +1084,45 @@
       <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
     </svg>
   </button>
+
+  <!-- Save Profile Modal -->
+  <div id="saveProfileModal" class="modal">
+    <div class="modal-content" style="max-width: 400px; max-height: 400px;">
+      <div class="modal-header">
+        <h4>Save Snapshot Profile</h4>
+      </div>
+      <div class="modal-body" style="padding-bottom: 0;">
+        <p class="subtitle" style="margin-bottom: 16px;">Save the current state of LocalStorage, SessionStorage, and Cookies as a reusable profile.</p>
+        
+        <div class="form-group">
+          <label for="profileNameInput">Profile Name</label>
+          <input type="text" id="profileNameInput" placeholder="e.g. Admin User, Empty Cart, Staging Env..." maxlength="40">
+        </div>
+
+        <!-- Optional: Checkboxes for what to include? Defaulting to ALL for now -->
+      </div>
+      <div class="modal-actions">
+        <button id="cancelSaveProfile">Cancel</button>
+        <button id="confirmSaveProfile" class="primary">Save Snapshot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h4 id="confirmTitle">Confirm Action</h4>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size: 14px; line-height: 1.5; color: var(--text-main);"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn">Cancel</button>
+        <button id="confirmOkBtn" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
 
   <script src="popup.js"></script>
 </body>

@@ -101,6 +101,10 @@ function setupEventListeners() {
   document.getElementById('cancelAdd').addEventListener('click', closeAddModal);
   document.getElementById('saveAdd').addEventListener('click', saveAdd);
 
+  // Profile Modal
+  document.getElementById('confirmSaveProfile').addEventListener('click', saveProfile);
+  document.getElementById('cancelSaveProfile').addEventListener('click', closeSaveProfileModal);
+
   // Bulk Paste Modal
   document.getElementById('cancelBulkPaste').addEventListener('click', closeBulkPasteModal);
   document.getElementById('confirmBulkPaste').addEventListener('click', confirmBulkPaste);
@@ -186,6 +190,11 @@ function loadData() {
 
     if (currentState.activeTab === 'history') {
       loadHistory();
+      return;
+    }
+
+    if (currentState.activeTab === 'profiles') {
+      loadProfiles();
       return;
     }
 
@@ -1181,24 +1190,273 @@ function confirmBulkPaste() {
         action: "bulkSetStorage",
         type: currentState.activeTab,
         data: data
-      }, (response) => {
-        if (chrome.runtime.lastError) {
-          showAlert("Communication error. Please refresh the website page and try again.");
-          return;
-        }
-        if (response && response.success) {
-          closeBulkPasteModal();
-          loadData();
-          showAlert(`Successfully imported ${Object.keys(data).length} items.`);
-        } else {
-          const errorMsg = response?.error === "Unknown action" 
-            ? "Sync error. Please refresh the website page to apply updates." 
-            : (response?.error || 'Unknown error');
-          showAlert('Failed to import data: ' + errorMsg);
-        }
       });
     });
   }
+}
+
+// --- Profiles Logic ---
+
+function loadProfiles() {
+  chrome.storage.local.get("storageProfiles", (data) => {
+    currentState.profiles = data.storageProfiles || [];
+    renderProfiles();
+  });
+}
+
+function renderProfiles() {
+  const content = document.getElementById("content");
+  const loading = document.getElementById("loading");
+  
+  // Ensure loading is hidden
+  if (loading) loading.style.display = "none";
+  
+  const profiles = currentState.profiles;
+
+  if (profiles.length === 0) {
+    content.innerHTML = `
+      <div class="empty">
+        <div style="margin-bottom: 15px; color: var(--text-muted); opacity: 0.5;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </div>
+        <p style="font-weight: 600; color: var(--text-main); margin-bottom: 5px;">No Snapshots Saved</p>
+        <p style="font-size: 11px;">Save the current state of this page to restore it later.</p>
+        <button id="createProfileBtn" class="action-btn primary" style="margin-top: 15px; width: auto; padding: 8px 16px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+          Create New Snapshot
+        </button>
+      </div>
+    `;
+    document.getElementById('createProfileBtn').addEventListener('click', openSaveProfileModal);
+    return;
+  }
+
+  let html = `
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 4px;">
+      <h3 style="margin: 0; font-size: 15px;">Saved Snapshots (${profiles.length})</h3>
+      <button id="createProfileHeaderBtn" class="action-btn primary" style="padding: 6px 12px; font-size: 11px;">
+        + New Snapshot
+      </button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+  `;
+
+  profiles.forEach(p => {
+    const time = new Date(p.timestamp).toLocaleString();
+    const itemCount = (Object.keys(p.data.localStorage || {}).length) + 
+                      (Object.keys(p.data.sessionStorage || {}).length) + 
+                      (p.data.cookies || []).length;
+
+    html += `
+      <div class="storage-item" style="border-left: 3px solid var(--accent); padding-left: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">${escapeHtml(p.name)}</div>
+            <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">${time}</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="action-btn restore-profile-btn" data-id="${p.id}" title="Restore" style="color: #10b981; border-color: rgba(16, 185, 129, 0.3);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            </button>
+            <button class="action-btn delete-profile-btn" data-id="${p.id}" title="Delete" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">
+              ${ICONS.delete}
+            </button>
+          </div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); display: flex; gap: 12px;">
+          <span>Custom: <b>${Object.keys(p.data.localStorage || {}).length}</b> Local</span>
+          <span><b>${Object.keys(p.data.sessionStorage || {}).length}</b> Session</span>
+          <span><b>${(p.data.cookies || []).length}</b> Cookies</span>
+        </div>
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  content.innerHTML = html;
+
+  document.getElementById('createProfileHeaderBtn').addEventListener('click', openSaveProfileModal);
+  
+  document.querySelectorAll('.restore-profile-btn').forEach(btn => {
+    btn.onclick = () => restoreProfile(btn.dataset.id);
+  });
+  
+  document.querySelectorAll('.delete-profile-btn').forEach(btn => {
+    btn.onclick = () => deleteProfile(btn.dataset.id);
+  });
+}
+
+function openSaveProfileModal() {
+  document.getElementById('profileNameInput').value = '';
+  document.getElementById('saveProfileModal').classList.add('show');
+  document.getElementById('profileNameInput').focus();
+}
+
+function closeSaveProfileModal() {
+  document.getElementById('saveProfileModal').classList.remove('show');
+}
+
+function saveProfile() {
+  const name = document.getElementById('profileNameInput').value.trim();
+  if (!name) {
+    showAlert("Please enter a profile name");
+    return;
+  }
+
+  // Gather current state
+  const profileData = {
+    localStorage: currentState.localStorage,
+    sessionStorage: currentState.sessionStorage,
+    cookies: currentState.cookies
+  };
+
+  chrome.storage.local.get("storageProfiles", (result) => {
+    const profiles = result.storageProfiles || [];
+    const newProfile = {
+      id: Date.now().toString(),
+      name: name,
+      timestamp: Date.now(),
+      url: currentState.currentUrl, // Optional: warn if restoring on different URL
+      data: profileData
+    };
+    
+    profiles.unshift(newProfile); // Add to top
+    chrome.storage.local.set({ storageProfiles: profiles }, () => {
+      closeSaveProfileModal();
+      currentState.profiles = profiles;
+      renderProfiles(); // Re-render if we are on profiles tab
+      showAlert(`Snapshot "${name}" saved successfully!`);
+    });
+  });
+}
+
+function deleteProfile(id) {
+  showConfirm("Delete Snapshot", "Are you sure you want to permanently delete this snapshot?", () => {
+    chrome.storage.local.get("storageProfiles", (result) => {
+      const profiles = result.storageProfiles || [];
+      const updated = profiles.filter(p => p.id !== id);
+      
+      chrome.storage.local.set({ storageProfiles: updated }, () => {
+        currentState.profiles = updated;
+        renderProfiles();
+      });
+    });
+  });
+}
+
+function restoreProfile(id) {
+  const profile = currentState.profiles.find(p => p.id === id);
+  if (!profile) return;
+
+  const doRestore = () => {
+    // Restore process
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (!tabs[0]) return;
+      
+      // Update loading status
+      document.getElementById("loading").textContent = "Restoring...";
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("content").innerHTML = "";
+
+      chrome.tabs.sendMessage(tabs[0].id, {
+        action: "bulkRestore", 
+        localStorage: profile.data.localStorage,
+        sessionStorage: profile.data.sessionStorage
+      }, (response) => {
+        
+        // Restore Cookies
+        const cookies = profile.data.cookies || [];
+        cookies.forEach(c => {
+          const details = {
+            url: currentState.currentUrl, 
+            name: c.name,
+            value: c.value,
+            path: c.path,
+            secure: c.secure,
+            httpOnly: c.httpOnly,
+            storeId: c.storeId
+          };
+          if (c.domain && !c.hostOnly) details.domain = c.domain;
+          if (c.expirationDate) details.expirationDate = c.expirationDate;
+          if (c.sameSite) details.sameSite = c.sameSite;
+          
+          delete details.hostOnly;
+          delete details.session;
+          
+          try {
+            chrome.cookies.set(details);
+          } catch(e) { console.error(e); }
+        });
+
+        showAlert(`Restored Snapshot "${profile.name}"!\n\nReloading page to apply changes...`);
+        setTimeout(() => {
+          chrome.tabs.reload(tabs[0].id);
+          window.close(); // Close popup
+        }, 1500);
+      });
+    });
+  };
+
+  if (profile.url && currentState.currentUrl) {
+    let profileHost = '';
+    let currentHost = '';
+    try {
+      profileHost = new URL(profile.url).hostname;
+      currentHost = new URL(currentState.currentUrl).hostname;
+    } catch(e) {}
+    
+    if (profileHost && currentHost && profileHost !== currentHost) {
+      showConfirm("Website Mismatch", `Warning: This snapshot was saved on "${profileHost}" but you are currently on "${currentHost}".\n\nRestoring Cookies may fail.\n\nContinue anyway?`, doRestore);
+      return;
+    }
+  }
+
+  showConfirm("Restore Snapshot", `Restore snapshot "${profile.name}"?\n\nThis will OVERWRITE all current LocalStorage, SessionStorage, and Cookies.`, doRestore);
+}
+
+// Ensure this variable exists globally
+let confirmCallback = null;
+
+function showConfirm(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMessage').innerText = message;
+  document.getElementById('confirmModal').classList.add('show');
+  
+  const okBtn = document.getElementById('confirmOkBtn');
+  const cancelBtn = document.getElementById('confirmCancelBtn');
+  
+  // Use onclick to replace any previous handler cleanly
+  okBtn.onclick = () => {
+    document.getElementById('confirmModal').classList.remove('show');
+    if (onConfirm) onConfirm();
+  };
+  
+  cancelBtn.onclick = () => {
+    document.getElementById('confirmModal').classList.remove('show');
+  };
+}
+
+function deleteProfile(id) {
+  showConfirm("Delete Snapshot", "Are you sure you want to permanently delete this snapshot?", () => {
+    chrome.storage.local.get("storageProfiles", (result) => {
+      const profiles = result.storageProfiles || [];
+      // Ensure we compare strings to strings
+      const updated = profiles.filter(p => String(p.id) !== String(id));
+      
+      chrome.storage.local.set({ storageProfiles: updated }, () => {
+        if (chrome.runtime.lastError) {
+          console.error("Delete failed:", chrome.runtime.lastError);
+          showAlert("Failed to delete profile.");
+          return;
+        }
+        currentState.profiles = updated;
+        renderProfiles();
+      });
+    });
+  });
 }
 
 // Image Helper
@@ -1207,6 +1465,7 @@ function isBase64Image(value) {
   // Accept any image mime type
   return /^data:image\/[a-zA-Z0-9+.-]+;base64,/.test(value) && value.length > 20;
 }
+
 
 // JWT Helpers
 function isJWT(value) {
