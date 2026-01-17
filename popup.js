@@ -1199,6 +1199,8 @@ function confirmBulkPaste() {
 
 function loadProfiles() {
   chrome.storage.local.get("storageProfiles", (data) => {
+    clearTimeout(loadingTimeout);
+    if (currentState.activeTab !== 'profiles') return;
     currentState.profiles = data.storageProfiles || [];
     renderProfiles();
   });
