@@ -2,6 +2,7 @@
 <html>
 
 <head>
+  <meta charset="UTF-8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -296,6 +297,12 @@
 
     #content-wrapper::-webkit-scrollbar {
       display: none;
+    }
+
+    /* Leave room under the last item for the fixed Add/Refresh buttons
+       (bottom 16px + two 44px buttons + 12px gap), so nothing ends up covered. */
+    #content {
+      padding-bottom: 112px;
     }
 
     .section-header {
@@ -652,6 +659,71 @@
       border-color: var(--border);
     }
 
+    .action-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--text-main);
+      color: var(--card-bg);
+      border-color: var(--text-main);
+    }
+
+    /* Compact outline button for applying a snapshot */
+    .action-btn.apply-profile-btn {
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .action-btn.apply-profile-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Notice shown when page storage can't be reached */
+    .notice-panel {
+      font-family: var(--font-sans);
+      font-style: normal;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notice-panel .notice-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .notice-panel .notice-body {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 300px;
+    }
+
+    .notice-panel .notice-body code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .notice-panel .action-btn {
+      margin-top: 6px;
+      padding: 6px 16px;
+    }
+
     .action-btn.delete:hover {
       color: #ef4444;
       background: #fef2f2;
@@ -820,6 +892,740 @@
       display: flex;
       gap: 6px;
     }
+
+    /* Multi-Format Badges & Buttons */
+    .badge-fmt {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .badge-fmt.fmt-json {
+      background: rgba(59, 130, 246, 0.12);
+      color: #2563eb;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .badge-fmt.fmt-json:hover {
+      background: rgba(59, 130, 246, 0.25);
+    }
+
+    .badge-fmt.fmt-b64 {
+      background: rgba(168, 85, 247, 0.12);
+      color: #9333ea;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    .badge-fmt.fmt-b64:hover {
+      background: rgba(168, 85, 247, 0.25);
+    }
+
+    .badge-fmt.fmt-url {
+      background: rgba(20, 184, 166, 0.12);
+      color: #0d9488;
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+
+    .badge-fmt.fmt-epoch {
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    [data-theme="dark"] .badge-fmt.fmt-json { color: #60a5fa; background: rgba(59, 130, 246, 0.2); }
+    [data-theme="dark"] .badge-fmt.fmt-b64 { color: #c084fc; background: rgba(168, 85, 247, 0.2); }
+    [data-theme="dark"] .badge-fmt.fmt-url { color: #2dd4bf; background: rgba(20, 184, 166, 0.2); }
+    [data-theme="dark"] .badge-fmt.fmt-epoch { color: #fbbf24; background: rgba(245, 158, 11, 0.2); }
+
+    /* Interactive JSON Tree Viewer */
+    .json-tree-container {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    .json-tree-node {
+      margin-left: 16px;
+    }
+
+    .json-tree-node.root {
+      margin-left: 0;
+    }
+
+    .json-key {
+      color: #2563eb;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .json-key { color: #93c5fd; }
+
+    .json-string { color: #16a34a; }
+    [data-theme="dark"] .json-string { color: #4ade80; }
+
+    .json-number { color: #d97706; }
+    [data-theme="dark"] .json-number { color: #fbbf24; }
+
+    .json-boolean { color: #9333ea; font-weight: 600; }
+    [data-theme="dark"] .json-boolean { color: #c084fc; }
+
+    .json-null { color: #dc2626; font-style: italic; }
+    [data-theme="dark"] .json-null { color: #f87171; }
+
+    .json-toggle {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      text-align: center;
+      line-height: 12px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-right: 4px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--card-bg);
+      font-size: 10px;
+    }
+    .json-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Profile Presets Styling */
+    .profile-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .profile-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .profile-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .profile-domain {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .profile-counts {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .profile-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .profile-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* ---------- Header: seven action buttons need to be a bit smaller ---------- */
+    .header-top h3 {
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .top-actions {
+      gap: 4px;
+    }
+
+    .top-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .top-action-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ---------- Tabs: six tabs need a little less padding ---------- */
+    .tab {
+      padding: 8px 2px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+
+    /* ---------- Size summary ---------- */
+    .size-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .size-summary .quota {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quota-bar {
+      display: inline-block;
+      width: 50px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .quota-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .size-warn {
+      color: #ef4444;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: #10b981;
+    }
+
+    .live-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ---------- List items: size, pins, watches, flash ---------- */
+    .size-chip {
+      margin-left: 6px;
+      font-size: 9px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+      vertical-align: middle;
+    }
+
+    .item-marker {
+      margin-right: 4px;
+      font-size: 11px;
+    }
+
+    .storage-item.pinned {
+      border-left: 3px solid var(--accent);
+    }
+
+    .storage-item.flash {
+      animation: itemFlash 1.6s ease-out;
+    }
+
+    @keyframes itemFlash {
+      0% { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+
+    .cookie-domain {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .tag.partitioned {
+      background: rgba(168, 85, 247, 0.1);
+      color: #9333ea;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    .jwt-status.jwt-ok { color: #10b981; }
+    .jwt-status.jwt-soon { color: #d97706; font-weight: 700; }
+    .jwt-status.jwt-expired { color: #ef4444; font-weight: 700; }
+    .jwt-status.jwt-none { color: #f59e0b; }
+
+    #jwtExpiryInfo {
+      white-space: pre-line;
+    }
+
+    /* Blur values for screen sharing (Settings) */
+    body.blur-values .value-text,
+    body.blur-values .value-snippet,
+    body.blur-values .diff-row span {
+      filter: blur(5px);
+      transition: filter 0.15s;
+    }
+
+    body.blur-values .value-text:hover,
+    body.blur-values .value-snippet:hover,
+    body.blur-values .diff-row:hover span {
+      filter: none;
+    }
+
+    .masked-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ---------- Item "more" menu ---------- */
+    .item-menu {
+      display: none;
+      position: fixed;
+      z-index: 120;
+      min-width: 170px;
+      padding: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .item-menu.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-menu button {
+      text-align: left;
+      background: transparent;
+      color: var(--text-main);
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .item-menu button:hover,
+    .item-menu button:focus {
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 20px);
+      max-width: 80%;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--text-main);
+      color: var(--bg);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ---------- Modals: shared bits for new dialogs ---------- */
+    .modal-actions button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .modal-body > textarea,
+    .settings-body textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      outline: none;
+      resize: vertical;
+    }
+
+    .modal-body > textarea:focus,
+    .settings-body textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .settings-section {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 12px 0 6px;
+    }
+
+    .settings-section:first-child {
+      margin-top: 0;
+    }
+
+    .setting-row {
+      display: block;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .setting-row input[type="checkbox"] {
+      margin-right: 6px;
+      accent-color: var(--accent);
+    }
+
+    .setting-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .setting-inline select {
+      font-size: 12px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    .setting-help {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+      margin-left: 22px;
+    }
+
+    .compare-pick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .compare-pick span {
+      color: var(--text-muted);
+    }
+
+    .compare-pick select {
+      font-size: 12px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    /* ---------- Snapshot diff ---------- */
+    .diff-view {
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--bg);
+    }
+
+    .diff-area + .diff-area {
+      margin-top: 8px;
+    }
+
+    .diff-title {
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .diff-counts {
+      display: flex;
+      gap: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .diff-row {
+      font-family: var(--font-mono);
+      padding: 2px 4px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .diff-row b {
+      font-weight: 600;
+    }
+
+    .diff-row span {
+      color: var(--text-muted);
+    }
+
+    .diff-add { color: #059669; }
+    .diff-change { color: #d97706; }
+    .diff-remove { color: #dc2626; }
+    .diff-same { color: var(--text-muted); }
+    .diff-row.diff-add { background: rgba(16, 185, 129, 0.08); }
+    .diff-row.diff-change { background: rgba(245, 158, 11, 0.08); }
+    .diff-row.diff-remove { background: rgba(239, 68, 68, 0.08); }
+
+    .diff-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 6px 2px;
+    }
+
+    /* ---------- Editable JSON tree ---------- */
+    .json-tree-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .json-editable {
+      cursor: text;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .json-editable:hover {
+      background: var(--accent-soft);
+      outline: 1px dashed var(--accent);
+    }
+
+    .json-edit-input {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 4px;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      min-width: 160px;
+      outline: none;
+    }
+
+    /* ---------- IndexedDB tab ---------- */
+    .idb-stores {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .idb-store-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+    }
+
+    .idb-store-row:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .idb-store-name {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .idb-store-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .idb-error {
+      font-size: 11px;
+      color: #ef4444;
+    }
+
+    .idb-empty-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .idb-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .idb-breadcrumb .action-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .idb-path {
+      flex: 1;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .idb-path b {
+      color: var(--text-main);
+    }
+
+    .action-btn.idb-clear:hover {
+      color: #ef4444;
+      border-color: #fca5a5;
+    }
+
+    .idb-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .idb-lossy {
+      font-size: 9px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      align-self: center;
+    }
+
+    .action-btn.idb-more {
+      width: 100%;
+      padding: 8px;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    /* ---------- Side panel mode: fill the panel ---------- */
+    body.panel-mode {
+      width: auto;
+      min-height: 0;
+      height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.panel-mode #content-wrapper {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+    }
+
+    /* The side panel can be much narrower than the 420px popup: never scroll
+       sideways; let the header and tabs shrink or wrap instead. */
+    body.panel-mode {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    body.panel-mode .header-container,
+    body.panel-mode #content-wrapper,
+    body.panel-mode #content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    body.panel-mode .header-top {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    body.panel-mode .top-actions {
+      flex-wrap: wrap;
+    }
+
+    body.panel-mode .tabs {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    body.panel-mode .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    body.panel-mode .tab {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 4px;
+    }
+
+    /* ---------- Dark mode tweaks for new elements ---------- */
+    [data-theme="dark"] .modal-content textarea {
+      background: #1c1917;
+    }
   </style>
 </head>
 
@@ -857,12 +1663,24 @@
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
           </svg>
         </button>
+        <button id="sidePanelBtn" class="top-action-btn" title="Open in side panel (stays open while you browse)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="15" y1="3" x2="15" y2="21"></line>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="top-action-btn" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
         <button id="themeBtn" class="top-action-btn" title="Toggle Dark Mode">
           <!-- Icon injected by JS -->
         </button>
       </div>
     </div>
-    <div class="subtitle">Manage data for the active tab.</div>
+    <div class="subtitle">Manage data for the active tab. <button id="shortcutsHint" class="link-btn" title="Show keyboard shortcuts">Press ? for shortcuts</button></div>
 
     <div class="search-container">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -877,9 +1695,12 @@
       <div class="tab active" data-tab="localStorage">Local</div>
       <div class="tab" data-tab="sessionStorage">Session</div>
       <div class="tab" data-tab="cookies">Cookies</div>
+      <div class="tab" data-tab="indexedDB" title="IndexedDB">IDB</div>
       <div class="tab" data-tab="history">History</div>
       <div class="tab" data-tab="profiles">Profiles</div>
     </div>
+
+    <div id="sizeSummary" class="size-summary"></div>
   </div>
 
   <div id="content-wrapper">
@@ -1081,7 +1902,7 @@
         <h4 id="alertTitle">Alert</h4>
       </div>
       <div class="modal-body">
-        <p id="alertMessage" style="font-size: 13px; color: var(--text-main); margin: 0;"></p>
+        <p id="alertMessage" style="font-size: 13px; color: var(--text-main); margin: 0; white-space: pre-line;"></p>
       </div>
       <div class="modal-actions">
         <button id="alertOk" class="primary">OK</button>
@@ -1127,6 +1948,58 @@
     </div>
   </div>
 
+  <!-- Interactive JSON Tree Modal -->
+  <div id="jsonTreeModal" class="modal">
+    <div class="modal-content" style="max-width: 520px; width: 90%;">
+      <div class="modal-header">
+        <h4 style="display: flex; align-items: center; gap: 6px;">
+          <span>🌳</span> JSON Tree Inspector
+        </h4>
+        <button id="closeJsonTree" class="action-btn" title="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="font-size: 11px; color: var(--text-muted);" id="jsonTreeItemKey">Key</div>
+          <div style="display: flex; gap: 6px;">
+            <button id="expandAllJsonNodes" class="action-btn" style="padding: 2px 8px; font-size: 10px;">Expand All</button>
+            <button id="collapseAllJsonNodes" class="action-btn" style="padding: 2px 8px; font-size: 10px;">Collapse All</button>
+          </div>
+        </div>
+        <div id="jsonTreeHint" class="json-tree-hint">Click any value to edit it. Enter to apply, Esc to cancel.</div>
+        <div id="jsonTreeBody" class="json-tree-container"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="copyJsonTreeBtn" class="action-btn" style="border: 1px solid var(--border);">Copy JSON</button>
+        <button id="jsonTreeOk">Close</button>
+        <button id="saveJsonTreeBtn" class="primary" disabled>Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Format Decoder Modal -->
+  <div id="decoderModal" class="modal">
+    <div class="modal-content" style="max-width: 480px; width: 90%;">
+      <div class="modal-header">
+        <h4 id="decoderModalTitle">Decoder Preview</h4>
+        <button id="closeDecoder" class="action-btn" title="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label style="font-size: 11px; color: var(--text-muted);">Raw Encoded Input</label>
+          <pre id="decoderRawInput" class="value-text" style="max-height: 90px; font-size: 11px; font-family: var(--font-mono);"></pre>
+        </div>
+        <div class="form-group" style="margin-top: 12px;">
+          <label style="font-size: 11px; color: var(--accent); font-weight: 600;">Decoded Output</label>
+          <pre id="decoderOutput" class="value-text" style="max-height: 200px; font-size: 11px; font-family: var(--font-mono); color: var(--text-main);"></pre>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="copyDecoderOutputBtn" class="action-btn" style="border: 1px solid var(--border);">Copy Decoded</button>
+        <button id="decoderOk" class="primary">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Modal -->
   <div id="confirmModal" class="modal">
     <div class="modal-content" style="max-width: 400px;">
@@ -1134,7 +2007,7 @@
         <h4 id="confirmTitle">Confirm Action</h4>
       </div>
       <div class="modal-body">
-        <p id="confirmMessage" style="font-size: 14px; line-height: 1.5; color: var(--text-main);"></p>
+        <div id="confirmMessage" style="font-size: 14px; line-height: 1.5; color: var(--text-main); white-space: pre-line;"></div>
       </div>
       <div class="modal-actions">
         <button id="confirmCancelBtn">Cancel</button>
@@ -1143,7 +2016,119 @@
     </div>
   </div>
 
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <h4>Settings</h4>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-section">Change history</div>
+        <label class="setting-row"><input type="checkbox" id="setRecordHistory"> Record changes to History</label>
+        <label class="setting-row"><input type="checkbox" id="setRecordValues"> Save values in History <span class="setting-help">Off: only the key and action are kept. Safer for tokens, but changes can't be rolled back.</span></label>
+        <label class="setting-row"><input type="checkbox" id="setRecordCookies"> Record cookie changes</label>
+        <label class="setting-row setting-inline">Keep the last
+          <select id="setHistoryLimit">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+          </select>
+          changes
+        </label>
+        <div class="form-group" style="margin-top: 6px;">
+          <label for="setSiteFilter">Only record these sites <span class="setting-help" style="display: inline;">(one per line, subdomains included; empty = all sites)</span></label>
+          <textarea id="setSiteFilter" rows="3" placeholder="example.com&#10;localhost"></textarea>
+        </div>
+
+        <div class="settings-section">Display</div>
+        <label class="setting-row"><input type="checkbox" id="setLiveUpdates"> Live updates <span class="setting-help">Refresh the list automatically when the page changes storage.</span></label>
+        <label class="setting-row"><input type="checkbox" id="setBlurValues"> Blur values <span class="setting-help">Hide values until you hover them, for screen sharing.</span></label>
+
+        <div class="settings-section">Pinned &amp; watched keys</div>
+        <div class="setting-row setting-inline" style="justify-content: space-between;">
+          <span id="watchCount" class="setting-help" style="display: inline;"></span>
+          <span style="display: flex; gap: 6px;">
+            <button id="clearPinsBtn" class="action-btn" style="border: 1px solid var(--border); font-size: 11px; padding: 3px 8px;">Clear pins</button>
+            <button id="clearWatchesBtn" class="action-btn" style="border: 1px solid var(--border); font-size: 11px; padding: 3px 8px;">Clear watches</button>
+          </span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelSettings">Cancel</button>
+        <button id="saveSettings" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Snapshots Modal -->
+  <div id="importProfilesModal" class="modal">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">
+        <h4>Import Snapshots</h4>
+      </div>
+      <div class="modal-body">
+        <p class="setting-help" style="margin: 0 0 8px;">Paste JSON from "Export" or "Export All", or choose a file. Imported snapshots are added; existing ones are kept.</p>
+        <textarea id="importProfilesInput" rows="8" placeholder='{ "name": "Admin user", "localStorage": { ... } }' style="font-family: var(--font-mono); font-size: 11px;"></textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px;">
+          <div id="importProfilesMessage" style="font-size: 11px;"></div>
+          <button id="importProfilesFileBtn" class="action-btn" style="border: 1px solid var(--border); font-size: 11px; padding: 4px 10px; flex-shrink: 0;">Choose file…</button>
+          <input type="file" id="importProfilesFile" accept=".json,application/json" style="display: none;">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelImportProfiles">Cancel</button>
+        <button id="confirmImportProfiles" class="primary" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Snapshot Modal -->
+  <div id="compareModal" class="modal">
+    <div class="modal-content" style="max-width: 460px;">
+      <div class="modal-header">
+        <h4>Compare Snapshot</h4>
+        <button id="closeCompare" class="action-btn" title="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="compare-pick">
+          <b id="compareBaseName"></b>
+          <span>compared with</span>
+          <select id="compareTarget"></select>
+        </div>
+        <div class="setting-help" style="margin-bottom: 8px;">+ only in the right side, − only in the left, ~ different value.</div>
+        <div id="compareBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IndexedDB Edit Modal -->
+  <div id="idbEditModal" class="modal">
+    <div class="modal-content" style="max-width: 460px;">
+      <div class="modal-header">
+        <h4>Edit Record</h4>
+      </div>
+      <div class="modal-body">
+        <div id="idbEditKey" class="setting-help" style="margin-bottom: 8px;"></div>
+        <textarea id="idbEditInput" rows="12" style="font-family: var(--font-mono); font-size: 11px;"></textarea>
+        <div id="idbEditError" style="font-size: 11px; color: #ef4444; margin-top: 6px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelIdbEdit">Cancel</button>
+        <button id="saveIdbEdit" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-item menu (pin, watch, copy as code) -->
+  <div id="itemMenu" class="item-menu" role="menu"></div>
+
+  <!-- Small confirmation toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script src="popup.js"></script>
+  <script src="features.js"></script>
+  <script src="indexeddb.js"></script>
 </body>
 
 </html>

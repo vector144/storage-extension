@@ -2,8 +2,6 @@
 
 A premium, developer-centric Chrome Extension for managing Local Storage, Session Storage, and Cookies with ease. Built for speed, aesthetics, and advanced debugging.
 
-![Storage Master Preview](https://via.placeholder.com/800x450/1c1917/d97706?text=Storage+&+Cookie+Master)
-
 ---
 
 ## ✨ Key Features
@@ -33,6 +31,36 @@ A premium, developer-centric Chrome Extension for managing Local Storage, Sessio
 - **Full Metadata:** View and edit Domain, Path, Secure, HttpOnly, and SameSite (Strict/Lax/None) attributes.
 - **Expiration Management:** Set precise expiration dates using a visual picker or easily convert to "Session" cookies.
 - **SameSite Compliance:** Built-in safeguards to ensure `Secure` is enabled for `SameSite=None` attributes.
+- **Partitioned (CHIPS) cookies:** Shown with a `PARTITIONED` tag and edited/deleted in their own partition.
+
+### 🗄️ **IndexedDB Viewer**
+- Browse the page's databases and object stores, page through records 50 at a time, and search them.
+- Inspect records as a JSON tree, edit them as JSON, delete records, or clear a store.
+- Records holding Dates, binary data, Maps or Sets are shown read-only so they aren't corrupted.
+
+### 🔎 **Organize**
+- Pin important keys to the top.
+- Per-item and total sizes, with a quota meter for Local and Session storage.
+- **Copy as code:** `localStorage.setItem(...)` or a `document.cookie = ...` line, ready for DevTools.
+- **Editable JSON tree:** click any value in the tree to change it and save it back.
+
+### ⚡ **Live & Watched**
+- **Live updates:** the list refreshes by itself (and highlights the changed key) when the page writes storage.
+- **Watch a key:** get a desktop notification and a badge when a chosen key or cookie changes.
+- **JWT expiry:** tokens show "expires in 12m" / "expired 2h ago", with a live countdown in the decoder.
+
+### 📸 **Snapshots**
+- Save the page's storage and cookies as a snapshot and apply it later, after previewing exactly what will change.
+- Compare a snapshot with the current page or another snapshot.
+- Export snapshots to JSON and import them again (single or "Export All" files).
+
+### 🔒 **Privacy Settings**
+- Turn History off, stop it saving values (only keys and actions are kept), skip cookie changes, limit it to chosen sites, or change how many entries are kept.
+- Blur values on screen until hovered, for screen sharing.
+
+### 🧭 **Side Panel & Shortcuts**
+- Open the extension in Chrome's side panel so it stays open and follows the active tab.
+- Keyboard shortcuts: `/` search, `1`–`6` tabs, `R` refresh, `N` add, `Ctrl+Enter` save, `Esc` close, `?` help.
 
 ### 🎨 **Premium UI/UX**
 - **Dual Themes:** Stunning Light and Dark modes that adapt to your system or preference.
@@ -66,16 +94,19 @@ A premium, developer-centric Chrome Extension for managing Local Storage, Sessio
 - `manifest.json`: Extension configuration and permissions (Manifest V3).
 - `popup.html`: The core UI and layout definition.
 - `popup.js`: Main logic handler for storage operations, history management, and UI interactions.
-- `content.js`: Interaction layer between the extension and the website DOM.
-- `inject.js`: Injected script to intercept native storage events.
-- `background.js`: Service worker for persistent history tracking and cross-origin messaging.
-- `test-page.html`: A local playground to test and debug storage scenarios.
+- `features.js`: Search/sort/size toolbar, pins and watches, live updates, shortcuts, settings, snapshot import/compare, side panel.
+- `indexeddb.js`: The IndexedDB tab.
+- `content.js`: Runs in the page: reads and writes Local/Session storage and IndexedDB for the popup.
+- `inject.js`: Runs in the page's own JavaScript context to detect storage changes made by the site.
+- `background.js`: Service worker for history tracking (with privacy settings) and watched-key notifications.
+
+Requires Chrome 116 or later (side panel API).
 
 ---
 
 ## 📄 License
 
-This project is open-source and available under the [MIT License](LICENSE).
+This project is open-source and intended to be released under the MIT License (a LICENSE file has not been added yet).
 
 ---
 

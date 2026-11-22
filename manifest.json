@@ -6,7 +6,10 @@
   "permissions": [
     "storage",
     "activeTab",
-    "cookies"
+    "cookies",
+    "scripting",
+    "notifications",
+    "sidePanel"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -29,13 +32,26 @@
   "background": {
     "service_worker": "background.js"
   },
-  "content_scripts": [{
-    "matches": ["<all_urls>"],
-    "js": ["content.js"]
-  }],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "minimum_chrome_version": "116",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
   "web_accessible_resources": [
     {
-      "resources": ["inject.js","logo.png"],
+      "resources": ["logo.png"],
       "matches": ["<all_urls>"]
     }
   ]

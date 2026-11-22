@@ -1,4 +1,9 @@
 (function() {
+  // Only patch once per page, even if the content script is injected again
+  // (e.g. after the extension reloads); otherwise every change is logged twice.
+  if (window.__storageExtPatched) return;
+  window.__storageExtPatched = true;
+
   const storagePrototypes = [localStorage, sessionStorage];
   storagePrototypes.forEach(storage => {
     const originalSetItem = storage.setItem;
