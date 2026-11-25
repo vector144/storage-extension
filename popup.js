@@ -2325,80 +2325,72 @@ function saveProfile() {
   });
 }
 
+// One dialog: what will change (diff against the page's live data), plus an
+// inline warning if the snapshot came from another site. Success is a toast.
 function applyProfile(profileId) {
   const profile = currentState.profiles.find(p => p.id === profileId);
   if (!profile) return;
 
-  const doApply = () => runApplyProfile(profile);
-  // Show exactly what will change (diff against the page's live data) before applying.
-  const confirmApply = () => fetchLiveState((live) => {
-    const diff = diffSnapshots(live, profile);
-    showConfirm(
-      "Apply Snapshot",
-      '',
-      doApply,
-      {
-        html: `<p style="margin: 0 0 10px;">Apply <b>${escapeHtml(profile.name)}</b> to this page? Local and session storage are replaced; saved cookies are set (other cookies are kept).</p>` +
-              renderDiffHTML(diff, { leftLabel: 'Current page', rightLabel: 'Snapshot', cookieRemovalsKept: true }),
-        okLabel: 'Apply'
-      }
-    );
-  });
-
   let currentHost = '';
   try { currentHost = new URL(currentState.currentUrl).hostname; } catch (e) {}
+  const mismatch = profile.host && currentHost && profile.host !== currentHost;
 
-  if (profile.host && currentHost && profile.host !== currentHost) {
-    showConfirm(
-      "Website Mismatch",
-      `This snapshot was saved on "${profile.host}" but you are on "${currentHost}".\n\nRestoring cookies may fail.\n\nContinue anyway?`,
-      () => setTimeout(confirmApply, 0)
-    );
-    return;
-  }
-  confirmApply();
+  fetchLiveState((live) => {
+    const diff = diffSnapshots(live, profile);
+    const warning = mismatch
+      ? `<div class="apply-warning">Saved on <b>${escapeHtml(profile.host)}</b>, but this page is <b>${escapeHtml(currentHost)}</b>. Cookies are restored to ${escapeHtml(profile.host)}.</div>`
+      : '';
+    showConfirm('Apply Snapshot', '', () => runApplyProfile(profile), {
+      html: warning +
+            `<p style="margin: 0 0 10px;">Apply <b>${escapeHtml(profile.name)}</b>? Local and session storage are replaced; saved cookies are set (other cookies are kept).</p>` +
+            renderDiffHTML(diff, { leftLabel: 'Current page', rightLabel: 'Snapshot', cookieRemovalsKept: true }),
+      okLabel: 'Apply'
+    });
+  });
 }
 
 function runApplyProfile(profile) {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (!tabs[0]) return;
-    
+
     // 1. Restore LocalStorage and SessionStorage
-    chrome.tabs.sendMessage(tabs[0].id, {
+    sendToTab(tabs[0].id, {
       action: "bulkRestore",
       localStorage: profile.localStorage || {},
       sessionStorage: profile.sessionStorage || {}
-    }, (response) => {
-      if (chrome.runtime.lastError || (response && response.success === false)) {
-        const msg = chrome.runtime.lastError ? chrome.runtime.lastError.message : response.error;
-        showAlert(`Could not restore storage on this page: ${msg}`, 'Restore Failed');
+    }, (err, response) => {
+      if (err || (response && response.success === false)) {
+        showAlert(`Could not restore storage on this page: ${err || response.error}`, 'Restore Failed');
         return;
       }
 
-      // 2. Restore Cookies if any
-      if (Array.isArray(profile.cookies) && profile.cookies.length > 0) {
-        let restoredCount = 0;
-        let failed = 0;
-        profile.cookies.forEach(c => {
-          // Restore each cookie to its own domain/path/partition, keeping host-only cookies host-only.
-          const cookieDetails = cookieSetDetails(c);
-          chrome.cookies.set(cookieDetails, (result) => {
-            if (!result) failed++;
-            restoredCount++;
-            if (restoredCount === profile.cookies.length) {
-              const note = failed ? `\n\n${failed} cookie(s) could not be set (expired, or blocked by the browser).` : '';
-              showAlert(`Applied profile "${profile.name}" successfully!${note}`, 'Profile Applied');
-              loadData();
-            }
-          });
-        });
-      } else {
-        showAlert(`Applied profile "${profile.name}" successfully!`, 'Profile Applied');
+      const done = (failed) => {
+        showToast(failed
+          ? `Applied "${profile.name}" (${failed} cookie${failed === 1 ? '' : 's'} could not be set)`
+          : `Applied "${profile.name}"`);
         loadData();
+      };
+
+      // 2. Restore Cookies if any
+      const cookies = Array.isArray(profile.cookies) ? profile.cookies : [];
+      if (cookies.length === 0) {
+        done(0);
+        return;
       }
+      let restoredCount = 0;
+      let failed = 0;
+      cookies.forEach(c => {
+        // Restore each cookie to its own domain/path/partition, keeping host-only cookies host-only.
+        chrome.cookies.set(cookieSetDetails(c), (result) => {
+          void chrome.runtime.lastError;
+          if (!result) failed++;
+          if (++restoredCount === cookies.length) done(failed);
+        });
+      });
     });
   });
 }
+
 
 function deleteProfile(profileId) {
   const profile = currentState.profiles.find(p => p.id === profileId);
